@@ -1,6 +1,6 @@
 # Smart To-Do List Application
 
-A beautiful, professional web-based to-do list application with user authentication and task management features.
+Hi team! Here's the setup + rundown for the Smart To-Do list application. Currently has user authentication and task management features.
 
 ## Features
 
