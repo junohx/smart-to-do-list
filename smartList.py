@@ -11,6 +11,7 @@ CORS(app, supports_credentials=True)
 
 USERS_FILE = 'users.json'
 TASKS_FILE = 'tasks.json'
+CHECKLISTS_FILE = 'checklists.json'
 
 def load_users():
     """Load users from JSON file"""
@@ -58,6 +59,38 @@ def get_next_id(tasks):
     if not tasks:
         return 1
     return max(task.get('id', 0) for task in tasks) + 1
+
+def load_checklists():
+    """Load checklists from JSON file"""
+    if os.path.exists(CHECKLISTS_FILE):
+        try:
+            with open(CHECKLISTS_FILE, 'r') as f:
+                return json.load(f)
+        except (json.JSONDecodeError, IOError):
+            return {}
+    return {}
+
+def save_checklists(checklists):
+    """Save checklists to JSON file"""
+    with open(CHECKLISTS_FILE, 'w') as f:
+        json.dump(checklists, f, indent=2)
+
+def get_user_checklist(user_id):
+    """Get checklist items for a specific user"""
+    checklists = load_checklists()
+    return checklists.get(str(user_id), [])
+
+def save_user_checklist(user_id, checklist_items):
+    """Save checklist items for a specific user"""
+    checklists = load_checklists()
+    checklists[str(user_id)] = checklist_items
+    save_checklists(checklists)
+
+def get_next_checklist_id(items):
+    """Get the next available checklist item ID"""
+    if not items:
+        return 1
+    return max(item.get('id', 0) for item in items) + 1
 
 def require_auth():
     """Check if user is authenticated"""
@@ -169,6 +202,7 @@ def add_task():
         'id': get_next_id(user_tasks),
         'title': data.get('title', ''),
         'description': data.get('description', ''),
+        'icon': data.get('icon', '📝'),
         'completed': False,
         'due_date': data.get('due_date', ''),
         'priority': data.get('priority', 'medium'),
@@ -201,6 +235,8 @@ def update_task(task_id):
                 task['due_date'] = data['due_date']
             if 'priority' in data:
                 task['priority'] = data['priority']
+            if 'icon' in data:
+                task['icon'] = data['icon']
             task['updated_at'] = datetime.now().isoformat()
             save_user_tasks(session['user_id'], user_tasks)
             return jsonify(task)
@@ -218,6 +254,72 @@ def delete_task(task_id):
     user_tasks = [task for task in user_tasks if task['id'] != task_id]
     save_user_tasks(session['user_id'], user_tasks)
     return jsonify({'message': 'Task deleted'}), 200
+
+# Checklist endpoints
+@app.route('/api/checklist', methods=['GET'])
+def get_checklist():
+    """Get all checklist items for the current user"""
+    auth_error = require_auth()
+    if auth_error:
+        return auth_error
+    
+    checklist_items = get_user_checklist(session['user_id'])
+    return jsonify(checklist_items)
+
+@app.route('/api/checklist', methods=['POST'])
+def add_checklist_item():
+    """Add a new checklist item"""
+    auth_error = require_auth()
+    if auth_error:
+        return auth_error
+    
+    data = request.json
+    checklist_items = get_user_checklist(session['user_id'])
+    
+    new_item = {
+        'id': get_next_checklist_id(checklist_items),
+        'text': data.get('text', ''),
+        'checked': False,
+        'created_at': datetime.now().isoformat()
+    }
+    
+    checklist_items.append(new_item)
+    save_user_checklist(session['user_id'], checklist_items)
+    return jsonify(new_item), 201
+
+@app.route('/api/checklist/<int:item_id>', methods=['PUT'])
+def update_checklist_item(item_id):
+    """Update a checklist item (toggle checked status or update text)"""
+    auth_error = require_auth()
+    if auth_error:
+        return auth_error
+    
+    data = request.json
+    checklist_items = get_user_checklist(session['user_id'])
+    
+    for item in checklist_items:
+        if item['id'] == item_id:
+            if 'checked' in data:
+                item['checked'] = data['checked']
+            if 'text' in data:
+                item['text'] = data['text']
+            item['updated_at'] = datetime.now().isoformat()
+            save_user_checklist(session['user_id'], checklist_items)
+            return jsonify(item)
+    
+    return jsonify({'error': 'Checklist item not found'}), 404
+
+@app.route('/api/checklist/<int:item_id>', methods=['DELETE'])
+def delete_checklist_item(item_id):
+    """Delete a checklist item"""
+    auth_error = require_auth()
+    if auth_error:
+        return auth_error
+    
+    checklist_items = get_user_checklist(session['user_id'])
+    checklist_items = [item for item in checklist_items if item['id'] != item_id]
+    save_user_checklist(session['user_id'], checklist_items)
+    return jsonify({'message': 'Checklist item deleted'}), 200
 
 if __name__ == '__main__':
     app.run(debug=True, port=5000)

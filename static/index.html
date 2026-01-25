@@ -4,6 +4,9 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Smart To-Do List</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,wght@0,200;0,300;0,400;0,500;0,600;0,700;0,800;1,400;1,500;1,600;1,700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="/static/style.css">
 </head>
 <body>
@@ -15,6 +18,18 @@
                     <p class="subtitle">Stay organized and productive</p>
                 </div>
                 <div class="user-info">
+                    <div class="theme-picker-container">
+                        <label for="themeSelect" class="theme-label">🎨</label>
+                        <select id="themeSelect" class="theme-select">
+                            <option value="purple">Purple</option>
+                            <option value="dark-red">Dark Red</option>
+                            <option value="pink">Pink</option>
+                            <option value="black-white">Black & White</option>
+                            <option value="blue">Ocean Blue</option>
+                            <option value="green">Forest Green</option>
+                            <option value="orange">Sunset Orange</option>
+                        </select>
+                    </div>
                     <span id="usernameDisplay" class="username-display"></span>
                     <button id="logoutBtn" class="btn btn-secondary btn-small">Logout</button>
                 </div>
@@ -27,6 +42,45 @@
                 <div class="form-group">
                     <label for="title">Task Title *</label>
                     <input type="text" id="title" name="title" required placeholder="Enter task title">
+                </div>
+                
+                <div class="form-group">
+                    <label for="icon">Icon</label>
+                    <div class="icon-picker-container">
+                        <button type="button" id="iconPickerBtn" class="icon-picker-btn">
+                            <span id="selectedIcon">📝</span>
+                        </button>
+                        <input type="text" id="iconInput" name="icon" value="📝" style="display: none;">
+                        <div id="iconPicker" class="icon-picker hidden">
+                            <div class="icon-grid">
+                                <span class="icon-option" data-icon="📝">📝</span>
+                                <span class="icon-option" data-icon="💼">💼</span>
+                                <span class="icon-option" data-icon="🏠">🏠</span>
+                                <span class="icon-option" data-icon="🛒">🛒</span>
+                                <span class="icon-option" data-icon="📚">📚</span>
+                                <span class="icon-option" data-icon="💻">💻</span>
+                                <span class="icon-option" data-icon="🎯">🎯</span>
+                                <span class="icon-option" data-icon="⚡">⚡</span>
+                                <span class="icon-option" data-icon="🔥">🔥</span>
+                                <span class="icon-option" data-icon="⭐">⭐</span>
+                                <span class="icon-option" data-icon="💡">💡</span>
+                                <span class="icon-option" data-icon="🎨">🎨</span>
+                                <span class="icon-option" data-icon="🏋️">🏋️</span>
+                                <span class="icon-option" data-icon="🍕">🍕</span>
+                                <span class="icon-option" data-icon="✈️">✈️</span>
+                                <span class="icon-option" data-icon="🎵">🎵</span>
+                                <span class="icon-option" data-icon="📞">📞</span>
+                                <span class="icon-option" data-icon="💬">💬</span>
+                                <span class="icon-option" data-icon="🎮">🎮</span>
+                                <span class="icon-option" data-icon="📱">📱</span>
+                                <span class="icon-option" data-icon="💰">💰</span>
+                                <span class="icon-option" data-icon="❤️">❤️</span>
+                                <span class="icon-option" data-icon="🎁">🎁</span>
+                                <span class="icon-option" data-icon="🏃">🏃</span>
+                                <span class="icon-option" data-icon="📖">📖</span>
+                            </div>
+                        </div>
+                    </div>
                 </div>
                 
                 <div class="form-group">
@@ -54,18 +108,58 @@
             </form>
         </div>
 
-        <div class="tasks-section">
-            <div class="tasks-header">
-                <h2>Your Tasks</h2>
-                <div class="filter-buttons">
-                    <button class="filter-btn active" data-filter="all">All</button>
-                    <button class="filter-btn" data-filter="active">Active</button>
-                    <button class="filter-btn" data-filter="completed">Completed</button>
+        <div class="main-content-grid">
+            <div class="tasks-section">
+                <div class="tasks-header">
+                    <h2>Your Tasks</h2>
+                    <div class="filters-container">
+                        <div class="filter-group">
+                            <label class="filter-group-label">Status:</label>
+                            <div class="filter-buttons">
+                                <button class="filter-btn active" data-filter="all" data-filter-type="status">All</button>
+                                <button class="filter-btn" data-filter="active" data-filter-type="status">Active</button>
+                                <button class="filter-btn" data-filter="completed" data-filter-type="status">Completed</button>
+                            </div>
+                        </div>
+                        <div class="filter-group">
+                            <label class="filter-group-label">Priority:</label>
+                            <div class="filter-buttons">
+                                <button class="filter-btn active" data-filter="all" data-filter-type="priority">All</button>
+                                <button class="filter-btn" data-filter="low" data-filter-type="priority">Low</button>
+                                <button class="filter-btn" data-filter="medium" data-filter-type="priority">Medium</button>
+                                <button class="filter-btn" data-filter="high" data-filter-type="priority">High</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div id="tasksList" class="tasks-list">
+                    <p class="empty-message">Loading tasks...</p>
                 </div>
             </div>
-            
-            <div id="tasksList" class="tasks-list">
-                <p class="empty-message">Loading tasks...</p>
+
+            <div class="checklist-section">
+                <div class="checklist-header">
+                    <h2>Quick Checklist</h2>
+                    <p class="checklist-subtitle">Simple items to check off</p>
+                </div>
+                
+                <div class="checklist-form">
+                    <form id="checklistForm" class="checklist-input-form">
+                        <input 
+                            type="text" 
+                            id="checklistInput" 
+                            placeholder="Add a checklist item..." 
+                            class="checklist-input"
+                            required
+                        >
+                        <button type="submit" class="btn btn-primary btn-small">Add</button>
+                    </form>
+                </div>
+                
+                <div id="checklistItems" class="checklist-items">
+                    <p class="empty-message">No checklist items yet. Add one above!</p>
+                </div>
             </div>
         </div>
     </div>

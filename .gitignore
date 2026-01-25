@@ -30,6 +30,7 @@ instance/
 # User data (contains sensitive information)
 users.json
 tasks.json
+checklists.json
 
 # IDE
 .vscode/
